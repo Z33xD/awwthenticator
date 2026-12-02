@@ -1,29 +1,10 @@
-import Foundation
 import COpenSSL
 
 /// Computes HMACs for the OTP algorithms supported by the account model.
-/// Authentication logic depends on the algorithm, never on a provider.
+/// Implementations must not expose provider details to callers that only
+/// need the resulting MAC bytes.
 public protocol HmacProvider {
     func hmac(_ algorithm: OTPAlgorithm, key: [UInt8], message: [UInt8]) -> [UInt8]?
-}
-
-/// CryptoKit backed provider, used on Apple platforms while OpenSSL native
-/// integration is validated.
-public struct CryptoKitHmacProvider: HmacProvider, Sendable {
-    public init() {}
-
-    public func hmac(_ algorithm: OTPAlgorithm, key: [UInt8], message: [UInt8]) -> [UInt8]? {
-        guard !key.isEmpty, !message.isEmpty else { return nil }
-        let symmetricKey = SymmetricKey(data: Data(key))
-        let mac: [UInt8]
-        switch algorithm {
-        case .sha1: mac = Array(HMAC<Insecure.SHA1>.authenticationCode(for: Data(message), using: symmetricKey))
-        case .sha256: mac = Array(HMAC<SHA256>.authenticationCode(for: Data(message), using: symmetricKey))
-        case .sha512: mac = Array(HMAC<SHA512>.authenticationCode(for: Data(message), using: symmetricKey))
-        case .md5: mac = Array(HMAC<Insecure.MD5>.authenticationCode(for: Data(message), using: symmetricKey))
-        }
-        return mac
-    }
 }
 
 /// OpenSSL backed provider using the EVP HMAC interface.

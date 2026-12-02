@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 public enum OTPType: String, Codable, Sendable { case totp, hotp }
@@ -20,7 +19,7 @@ public struct OTPAccount: Identifiable, Codable, Equatable, Sendable {
     /// advanced first and the code is generated from the new value.
     public var counter: Int64
 
-    private static let hmacProvider = CryptoKitHmacProvider()
+    private static let hmacProvider = OpenSSLHmacProvider()
 
     public init(
         id: UUID = UUID(), issuer: String = "", name: String, secret: Data,

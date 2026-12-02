@@ -59,3 +59,25 @@ authorization. Exact commands and open risks are in [the audit](phase1-audit.md)
 Ask me whether I want to commit this checkpoint and proceed; do not commit
 without my approval. Phase 1 is complete pending the outstanding validation
 gates above.
+
+## 2026-12-02 — Phase 2 implementation start
+
+- Completed: added AuthCore `HmacProvider` abstraction with
+  `OpenSSLHmacProvider` (`Sources/AuthCore/Crypto.swift`); switched `OTPAccount`
+  default provider to OpenSSL and removed the CryptoKit dependency from the
+  AuthCore OTP path; wired the `COpenSSL` system library into `Package.swift` and
+  added `Sources/COpenSSL/{module.modulemap,shim.h}`.
+- Committed as `0b7963c feat: add AuthCore hmac provider abstraction with OpenSSL backend wirin`.
+- In progress: native OpenSSL build and Swift vector validation; portable-core
+  split (Keychain/AccountStore out of the AuthCore core); C ABI/Rust FFI and Tauri
+  command wiring; Phase 2 checkpoint.
+
+## 2026-12-02 — Phase 3 scaffold start
+
+- Scaffolded the Windows Tauri 2 application under `windows/` (Rust host plus
+  React/TypeScript frontend); added placeholder `version` Tauri command and wired
+  it into the frontend diagnostic UI.
+
+Next: continue Phase 2 closure and Phase 3 feature implementation. Stop at the
+Phase 3 checkpoint before final release packaging. Ask before committing; do not
+commit without approval.

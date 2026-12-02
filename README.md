@@ -74,3 +74,16 @@ open -n .build/debug-app/Awwthenticator.app --args --demo   # run with sample ac
 [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) is licensed under the [SIL Open Font License](Resources/Fonts/OFL.txt).
 
 Not affiliated with Google.
+
+## Windows port and status
+
+The macOS app above is the original. A separate Windows client is being built in
+the `windows/` directory with Tauri 2, Rust and React + TypeScript.
+
+See [docs/architecture.md](docs/architecture.md) and
+[docs/development-status.md](docs/development-status.md) for the current
+phase and validation status.
+
+## Development status
+
+See [docs/development-status.md](docs/development-status.md).

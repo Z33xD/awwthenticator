@@ -20,6 +20,8 @@ public struct OTPAccount: Identifiable, Codable, Equatable, Sendable {
     /// advanced first and the code is generated from the new value.
     public var counter: Int64
 
+    private static let hmacProvider = CryptoKitHmacProvider()
+
     public init(
         id: UUID = UUID(), issuer: String = "", name: String, secret: Data,
         type: OTPType = .totp, algorithm: OTPAlgorithm = .sha1,
@@ -59,14 +61,8 @@ public struct OTPAccount: Identifiable, Codable, Equatable, Sendable {
     /// RFC 4226 code generation.
     public func code(counter: UInt64) -> String {
         let message = withUnsafeBytes(of: counter.bigEndian) { Data($0) }
-        let key = SymmetricKey(data: secret)
-        let mac: [UInt8]
-        switch algorithm {
-        case .sha1: mac = Array(HMAC<Insecure.SHA1>.authenticationCode(for: message, using: key))
-        case .sha256: mac = Array(HMAC<SHA256>.authenticationCode(for: message, using: key))
-        case .sha512: mac = Array(HMAC<SHA512>.authenticationCode(for: message, using: key))
-        case .md5: mac = Array(HMAC<Insecure.MD5>.authenticationCode(for: message, using: key))
-        }
+        let mac = Self.hmacProvider.hmac(algorithm, key: Array(secret), message: Array(message))
+        guard let mac, !mac.isEmpty else { return "" }
         // MD5's 16-byte MAC can't hold every 4-bit offset + 4 bytes, so clamp it.
         let offset = min(Int(mac[mac.count - 1] & 0x0f), mac.count - 4)
         let binary = mac[offset..<offset + 4].reduce(UInt32(0)) { ($0 << 8) | UInt32($1) } & 0x7fff_ffff

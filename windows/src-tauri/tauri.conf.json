@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devPath": "http://localhost:1420",
+    "distDir": "../frontend/dist"
+  },
+  "package": {
+    "productName": "Awwthenticator",
+    "version": "0.1.0",
+    "identifier": "com.awwthenticator.windows"
+  },
+  "tauri": {
+    "allowlist": {
+      "window": {
+        "all": true
+      },
+      "shell": {
+        "open": true
+      }
+    }
+  }
+}

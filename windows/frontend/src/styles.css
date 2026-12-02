@@ -1,0 +1,9 @@
+:root {
+  color: #111;
+  background: #fff;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  padding: 2rem;
+}

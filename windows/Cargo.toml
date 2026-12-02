@@ -1,0 +1,18 @@
+[package]
+name = "awwthenticator-windows"
+version = "0.1.0"
+description = "Windows client for Awwthenticator, built with Tauri 2, Rust and React."
+edition = "2021"
+
+[lib]
+name = "awwthenticator_windows"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+tauri = { version = "2" }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

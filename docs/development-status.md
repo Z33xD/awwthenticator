@@ -82,12 +82,14 @@ Next: continue Phase 2 closure and Phase 3 feature implementation. Stop at the
 Phase 3 checkpoint before final release packaging. Ask before committing; do not
 commit without approval.
 
-## 2026-12-02 — Phase 4 start
+## 2026-12-02 — Phase 4 start and checkpoint wrap-up
 
 - Started Phase 4 hardening/regression work. README updated with the Windows
   port/status sections and links to architecture/development status.
+- Phase 4 checkpoint wrap-up: documentation updated and committed
+  (`aef936d docs: add windows port status and phase 4 development status`).
 - Remaining Phase 4 gates: run the AuthCore test suite and cross-platform OTP
   vectors, Windows integration tests, Windows build/package, macOS regression,
-  Phase 4 checkpoint report.
+  Phase 4 final report.
 - Blocked in this environment: no Swift/Rust/Windows toolchains; no build or test
   execution possible here.

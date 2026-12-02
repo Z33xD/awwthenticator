@@ -1,34 +1,61 @@
 # Development status
 
-## 2026-12-02 — Phase 1 checkpoint, feasibility blocked
+## 2026-12-02 — Phase 1 completion checkpoint
 
 Audited revision: `80fc90401f88a31f5da88dcc4c20d2e74c58d6e3`.
 The user-supplied `personal-documentations/` directory was already untracked.
 
-Completed: repository/source audit, portability matrix, macOS baseline procedure,
-Windows tool discovery, OpenSSL CLI known-answer checks, isolated Swift/Rust probe
-source and proposed architecture. Existing application, tests, resources, manifest
-and build script are unchanged.
+Phase 1 is complete as an audit and feasibility spike; no Phase 2 implementation
+was started.
 
-Evidence: SHA1/SHA256/SHA512 HMAC checks passed using Git's OpenSSL 3.2.1 MSYS
-binary. `swift --version`, `swift test`, `swift build --target AuthCore` and
-`rustc --version` failed because the commands were not found. No Swift compiler
-diagnostic, macOS test pass, DLL export verification, Rust link, real TOTP bridge
-or clean-machine packaging success is claimed.
-The documented Swift DLL and Rust executable build commands were also attempted;
-both failed with CommandNotFoundException. Added-file whitespace/local-link checks
-passed, and Git confirmed no changes to existing application/build/test files.
+### Completed in Phase 1
 
-Added: `docs/phase1-audit.md`, `docs/architecture.md`, this file, and
-`spikes/swift-rust/{Bridge.swift,bridge.h,main.rs,README.md}`.
-Only disposable public HMAC vector input was written under ignored `.build/phase1`.
+- Repository and dependency audit, Apple-only import survey and AuthCore
+  portability matrix.
+- Documented macOS baseline procedure; execution still pending on a macOS host.
+- Windows x64 Swift/Rust C ABI probe (`spikes/swift-rust/`): **passed** with
+  Swift 6.4.3, Rust 1.100.1 and MSVC 14.44.35230 — DLL exports, generated C
+  declarations, Rust linking/assertions and application-local runtime staging all
+  passed.
+- Windows x64 SwiftPM build of the real `AuthCore` target **failed** with
+  `error: no such module 'CryptoKit'`
+  (see `.build/phase1/authcore-build.log`).
 
-Next checkpoint: provision Windows Swift/MSVC/SDK/Rust and native OpenSSL, execute
-the probe and real crypto integration checks, obtain a macOS baseline, then review
-Phase 2 authorization. OpenSSL 3.5 LTS is the proposed line; no dependency version
-has been pinned or added because native compatibility has not been tested.
+### Phase 1 deliverables
 
-Suggested commit: `docs: audit Windows portability and add Swift Rust ABI probe`.
-Do not commit or proceed to Phase 2 without user approval. Phase 1 is diagnosed,
-not a successful feasibility sign-off. Exact commands and open risks are in
-[the audit](phase1-audit.md).
+- Concise repository and dependency audit: [phase1-audit.md](phase1-audit.md).
+- AuthCore portability matrix: [phase1-audit.md](phase1-audit.md).
+- Documented macOS baseline: procedure recorded, execution pending.
+- Working Swift-to-Rust C ABI proof of concept: `spikes/swift-rust/`, passed.
+- Decision on OpenSSL integration: provisional — native OpenSSL 3.5 LTS
+  `libcrypto` via EVP_MAC/EVP_Q_mac; native build and Swift vector tests
+  pending; spike at `spikes/openssl/`.
+- Proposed final architecture: [architecture.md](architecture.md).
+
+### Phase 1 checkpoint report
+
+- Files inspected and changed: repository audit covered `Package.swift`, all
+  `Sources/AuthCore` files, the macOS executable, tests, resources, scripts,
+  docs and spikes. Content change in this checkpoint: `spikes/swift-rust/README.md`
+  updated to the passing probe status; app sources otherwise show CRLF-only
+  working-tree diffs against HEAD and are content-identical to HEAD. Added
+  untracked: `spikes/openssl/`, `personal-documentations/`.
+- Build/test commands and outcomes: macOS baseline not run; Windows x64 SwiftPM
+  `AuthCore` build failed at CryptoKit; probe passed; OpenSSL CLI HMAC
+  known-answer checks passed (SHA1/SHA256/SHA512, key `0x0b` x20, message `Hi
+  There`, cross-checked independently); `swift`, `rustc`, `cargo` and `clang` were
+  unavailable in the current sandbox.
+- Proof-of-concept results: passed on Windows x64 (details in the
+  [probe README](../spikes/swift-rust/README.md)).
+- Blockers and unresolved risks: CryptoKit, Swift runtime packaging, OpenSSL
+  integration, macOS baseline, clean-machine probe verification, production C ABI.
+- Recommended next steps: run the macOS baseline, build and test native OpenSSL on
+  Windows and macOS, run the OpenSSL probe through SwiftPM, build the real TOTP
+  bridge, then re-run the probe in a clean Windows VM.
+- Suggested commit: `docs: complete Phase 1 audit and Windows feasibility checkpoint`.
+
+Next checkpoint: close the remaining Phase 1 validation gates, then review Phase 2
+authorization. Exact commands and open risks are in [the audit](phase1-audit.md).
+Ask me whether I want to commit this checkpoint and proceed; do not commit
+without my approval. Phase 1 is complete pending the outstanding validation
+gates above.

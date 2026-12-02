@@ -1,9 +1,13 @@
 # Phase 1: repository audit and Windows feasibility
 
 Audit date: 2026-12-02. Revision: `80fc90401f88a31f5da88dcc4c20d2e74c58d6e3`.
-Outcome: reuse looks plausible from source inspection, but **Windows compilation,
-Swift/Rust interoperability and macOS regression baseline remain unverified**.
-No broad implementation changes or cryptographic rewrite were made.
+Outcome: reuse looks plausible from source inspection, and the isolated Swift/Rust
+C ABI proof of concept **passed on Windows x64** (Swift 6.4.3, Rust 1.100.1, MSVC
+14.44.35230). The real `AuthCore` package build on Windows x64 **failed at the first
+Apple-only barrier** with `error: no such module 'CryptoKit'`
+(`.build/phase1/authcore-build.log`). The macOS regression baseline and the
+OpenSSL-in-Swift vectors therefore remain outstanding. No broad implementation
+changes or cryptographic rewrite were made.
 
 ## Repository map and files inspected
 
@@ -55,7 +59,10 @@ directly through C. Mac-only tests also reference KeychainError/errSecAuthFailed
 
 The existing package cannot be assumed to compile unchanged on Windows: the
 Security and CryptoKit imports and observation APIs are source-level barriers.
-This is a source diagnosis, not observed compiler output (Swift is unavailable).
+This is now partly an observed compiler result: a SwiftPM `AuthCore` build for
+Windows x64 with Swift 6.4.3 stopped at `no such module 'CryptoKit'`
+(`.build/phase1/authcore-build.log`); the Security and observation APIs were not
+reached. A macOS regression baseline is still required before any refactor.
 
 ## Behaviour and platform integrations
 
@@ -163,9 +170,13 @@ isolated to the spike; it does not raise the existing application's tools versio
 [The probe](../spikes/swift-rust/README.md) contains two scalar Swift exports,
 an explicit C header and Rust assertions for ABI version and signed integer edge
 values. The README supplies DLL/import-library compilation, header/export and
-dependency inspection, Rust link/run and clean-machine acceptance steps.
-All those steps are **blocked by missing tooling**, not passed. Real TOTP cannot
-yet be demonstrated without resolving CryptoKit and compiling the real core.
+dependency inspection, Rust link/run and clean-machine acceptance steps. The
+developer-machine run **passed on Windows x64** with Swift 6.4.3, Rust 1.100.1 and
+MSVC 14.44.35230: undecorated exports `aww_spike_version`/`aww_spike_echo`,
+generated C declarations compatible with `bridge.h`, Rust linking/assertions and
+application-local runtime staging all succeeded. Real TOTP cannot yet be
+demonstrated without resolving CryptoKit and compiling the real core; the
+clean-machine re-run remains an open gate.
 
 Use a DLL plus MSVC import library first. A stable C calling convention avoids
 exposing Swift ABI details, but does not eliminate Swift runtime dependencies.
